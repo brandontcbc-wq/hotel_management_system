@@ -1,0 +1,1300 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChiKarlo – Hotel Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f4f2;
+    --border: #e0dbd4;
+    --accent: #e85d04;
+    --accent-light: #ff7c2a;
+    --accent-bg: #fff4ee;
+    --text: #1e1a14;
+    --muted: #7a7060;
+    --success: #2e7d52;
+    --error: #c0392b;
+    --input-bg: #faf9f7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+  }
+  .brand span {
+    color: var(--muted);
+    font-weight: 300;
+    font-size: 0.78rem;
+    display: block;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .header-context { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.05em; }
+
+  nav {
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+    position: sticky;
+    top: 65px;
+    z-index: 99;
+  }
+
+  .nav-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 14px 24px 0;
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .tab {
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: none;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 4px 4px 0 0;
+    white-space: nowrap;
+  }
+
+  .tab:hover { color: var(--text); border-color: var(--border); }
+
+  .tab.active {
+    background: #ffffff;
+    color: var(--accent);
+    border-color: var(--border);
+    border-bottom-color: #ffffff;
+    position: relative;
+    bottom: -1px;
+  }
+
+  .tab-divider {
+    width: 1px;
+    background: var(--border);
+    height: 22px;
+    margin: 0 4px 8px;
+    flex-shrink: 0;
+  }
+
+  .page-wrapper {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  .panel { display: none; padding: 28px 0 48px; }
+  .panel.active { display: block; }
+
+  .panel-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .panel-subtitle {
+    color: var(--muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 26px;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.four  { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .form-grid.full  { grid-template-columns: 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.span2 { grid-column: span 2; }
+  .field.span3 { grid-column: span 3; }
+  .field.span4 { grid-column: span 4; }
+
+  label {
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="number"],
+  input[type="password"],
+  select, textarea {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.86rem;
+    font-weight: 300;
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  input:disabled { background: var(--surface); color: var(--muted); cursor: default; }
+  select option { background: #ffffff; color: var(--text); }
+  textarea { resize: vertical; min-height: 72px; }
+
+  .check-group, .radio-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+
+  .check-item, .radio-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.84rem; color: var(--text); cursor: pointer;
+  }
+
+  input[type="checkbox"], input[type="radio"] {
+    width: 15px; height: 15px;
+    accent-color: var(--accent); cursor: pointer;
+  }
+
+  .section-divider { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+
+  .section-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+
+  .btn-row { display: flex; gap: 12px; margin-top: 22px; align-items: center; flex-wrap: wrap; }
+
+  .btn {
+    padding: 10px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-light); border-color: var(--accent-light); }
+  .btn-outline { background: transparent; color: var(--muted); border-color: var(--border); }
+  .btn-outline:hover { color: var(--text); border-color: var(--muted); }
+  .btn-danger { background: transparent; color: var(--error); border-color: var(--error); }
+  .btn-danger:hover { background: var(--error); color: white; }
+
+  .room-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+
+  .room-card {
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 14px;
+    cursor: pointer; transition: all 0.2s;
+    background: var(--input-bg); display: block;
+  }
+
+  .room-card:hover { border-color: var(--accent); }
+  .room-card.selected { border-color: var(--accent); background: var(--accent-bg); }
+  .room-card input[type="radio"] { display: none; }
+  .room-card .room-name { font-size: 0.84rem; color: var(--text); margin-bottom: 4px; font-weight: 400; }
+  .room-card .room-rate { font-size: 0.74rem; color: var(--accent); font-weight: 500; }
+  .room-card .room-detail { font-size: 0.7rem; color: var(--muted); margin-top: 4px; }
+
+  .room-detail-box {
+    display: none;
+    border: 1px solid #fad4bc;
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 16px 20px;
+    background: var(--accent-bg);
+    margin-bottom: 4px;
+  }
+
+  .room-detail-box.visible { display: block; }
+
+  .room-detail-box .detail-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; color: var(--text); margin-bottom: 12px;
+  }
+
+  .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+  .detail-item label {
+    font-size: 0.62rem; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+    display: block; margin-bottom: 2px;
+  }
+
+  .detail-item span { font-size: 0.84rem; color: var(--text); }
+
+  .status-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 4px; margin-bottom: 20px;
+  }
+
+  .badge {
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 0.66rem; letter-spacing: 0.08em;
+    text-transform: uppercase; font-weight: 500; white-space: nowrap;
+  }
+
+  .badge-pending     { background: #fff4ee; color: #e85d04; border: 1px solid #fad4bc; }
+  .badge-checked-in  { background: #eaf5ee; color: #2e7d52; border: 1px solid #a8d8ba; }
+  .badge-checked-out { background: #fdecea; color: #c0392b; border: 1px solid #f0b0aa; }
+  .badge-clean       { background: #eaf5ee; color: #2e7d52; border: 1px solid #a8d8ba; }
+  .badge-dirty       { background: #fdecea; color: #c0392b; border: 1px solid #f0b0aa; }
+  .badge-oos         { background: #f0f0f0; color: #5a5a5a; border: 1px solid #cccccc; }
+  .badge-gold        { background: #fef9ec; color: #8a6a2a; border: 1px solid #e8d5a0; }
+  .badge-silver      { background: #f4f4f4; color: #555555; border: 1px solid #cccccc; }
+  .badge-platinum    { background: #f0eeff; color: #5a3fb5; border: 1px solid #c8baf5; }
+
+  .status-info { font-size: 0.82rem; color: var(--muted); }
+  .status-info strong { color: var(--text); font-weight: 400; }
+
+  .tier-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+
+  .tier-card {
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 14px;
+    cursor: pointer; transition: all 0.2s;
+    background: var(--input-bg); display: block; text-align: center;
+  }
+
+  .tier-card:hover { border-color: var(--accent); }
+  .tier-card.selected { border-color: var(--accent); background: var(--accent-bg); }
+  .tier-card input[type="radio"] { display: none; }
+  .tier-card .tier-name { font-size: 0.88rem; font-weight: 500; margin-bottom: 4px; }
+  .tier-card .tier-req  { font-size: 0.7rem; color: var(--muted); }
+
+  #toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: var(--text); color: #fff;
+    border: 1px solid var(--accent); padding: 11px 20px;
+    border-radius: 4px; font-size: 0.82rem;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; z-index: 999;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">ChiKarlo<span>Hotel & Residences</span></div>
+  <div class="header-context">Hotel Management System</div>
+</header>
+
+{% if messages %}
+<div style="max-width:900px;margin:12px auto;padding:0 24px;">
+  {% for message in messages %}
+  <div style="padding:10px 16px;border-radius:4px;font-size:0.82rem;margin-bottom:8px;
+    {% if message.tags == 'success' %}background:#eaf5ee;color:#2e7d52;border:1px solid #a8d8ba;
+    {% else %}background:#fdecea;color:#c0392b;border:1px solid #f0b0aa;{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if success_message %}
+<div style="max-width:900px;margin:12px auto;padding:0 24px;">
+  <div style="padding:10px 16px;border-radius:4px;font-size:0.82rem;background:#eaf5ee;color:#2e7d52;border:1px solid #a8d8ba;">
+    {{ success_message }}
+  </div>
+</div>
+{% endif %}
+
+<nav>
+  <div class="nav-wrapper">
+    <button type="button" class="tab active" onclick="switchTab('registration', this)">Guest Registration</button>
+    <button type="button" class="tab" onclick="switchTab('booking', this)">Room Booking</button>
+    <div class="tab-divider"></div>
+    <button type="button" class="tab" onclick="switchTab('checkinout', this)">Check-In / Check-Out</button>
+    <button type="button" class="tab" onclick="switchTab('housekeeping', this)">Housekeeping</button>
+    <button type="button" class="tab" onclick="switchTab('loyalty', this)">Loyalty & Rewards</button>
+    <button type="button" class="tab" onclick="switchTab('staff', this)">Staff & Roles</button>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+
+<!-- ═══════════════════════════════════════════
+     USE CASE 1 — GUEST REGISTRATION
+═══════════════════════════════════════════ -->
+<div class="panel active" id="panel-registration">
+  <div class="panel-title">Guest Registration</div>
+  <div class="panel-subtitle">Create a guest profile with personal details and stay preferences.</div>
+
+  <form method="POST" action="." id="form-registration">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="guest">
+
+    <div class="section-label">Personal Information</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Guest ID</label>
+        <input type="text" id="reg-gid" value="{% if saved_guest_id %}G-{{ saved_guest_id }}{% endif %}" placeholder="Auto-generated on save" disabled>
+      </div>
+      <div class="field">
+        <label>Created At</label>
+        <input type="text" id="reg-created" value="{{ saved_created_at }}" placeholder="Auto-generated on save" disabled>
+      </div>
+      <div class="field">
+        <label>First Name *</label>
+        <input type="text" id="reg-fname" name="First_Name" placeholder="e.g. James" required>
+      </div>
+      <div class="field">
+        <label>Last Name *</label>
+        <input type="text" id="reg-lname" name="Last_Name" placeholder="e.g. Thornton" required>
+      </div>
+      <div class="field">
+        <label>Email Address *</label>
+        <input type="email" id="reg-email" name="Email" placeholder="you@email.com" required>
+      </div>
+      <div class="field">
+        <label>Phone Number</label>
+        <input type="tel" id="reg-phone" name="Phone_Number" placeholder="+1 (416) 000-0000">
+      </div>
+      <div class="field">
+        <label>Date of Birth</label>
+        <input type="date" id="reg-dob" name="Date_of_Birth">
+      </div>
+      <div class="field">
+        <label>Passport / ID Number</label>
+        <input type="text" id="reg-passport" name="Passport_ID_Number" placeholder="e.g. AB1234567">
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Preference Notes</div>
+    <div class="form-grid full">
+      <div class="field">
+        <label>Room Preferences</label>
+        <div class="check-group">
+          <label class="check-item"><input type="checkbox" name="preference_options" value="high_floor"> High Floor</label>
+          <label class="check-item"><input type="checkbox" name="preference_options" value="quiet_room"> Quiet Room</label>
+          <label class="check-item"><input type="checkbox" name="preference_options" value="feather_free"> Feather-Free Pillows</label>
+          <label class="check-item"><input type="checkbox" name="preference_options" value="accessible"> Accessible Room</label>
+          <label class="check-item"><input type="checkbox" name="preference_options" value="king_bed"> King Bed</label>
+        </div>
+      </div>
+      <div class="field" style="margin-top:12px;">
+        <label>Additional Preference Notes</label>
+        <textarea id="reg-notes" name="Preference_Notes" placeholder="Any special requests or preferences for their stay..."></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" onclick="preSubmitRegistration(event)">Register Guest</button>
+      <button type="button" class="btn btn-outline" onclick="clearForm('registration')">Clear</button>
+    </div>
+  </form>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     USE CASE 2 — ROOM BOOKING
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-booking">
+  <div class="panel-title">Room Booking</div>
+  <div class="panel-subtitle">Select dates, choose a room type, and confirm a reservation.</div>
+
+  <form method="POST" action="." id="form-booking">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="reservation">
+
+    <div class="section-label">Step 1 — Guest & Dates</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Guest ID *</label>
+        <input type="text" id="book-guestid" name="Guest_ID" placeholder="e.g. G-10042" required>
+      </div>
+      <div class="field">
+        <label>Number of Guests</label>
+        <input type="number" id="book-occupancy" name="Max_Occupancy" placeholder="e.g. 2" min="1" max="6">
+      </div>
+      <div class="field">
+        <label>Check-In Date *</label>
+        <input type="date" id="book-checkin" name="Check_In_Date" onchange="refreshRoomAvailability()" required>
+      </div>
+      <div class="field">
+        <label>Check-Out Date *</label>
+        <input type="date" id="book-checkout" name="Check_Out_Date" onchange="refreshRoomAvailability()" required>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Step 2 — Select Room Type</div>
+    <div class="room-grid">
+      <label class="room-card" onclick="selectRoom(this, 'single')">
+        <input type="radio" name="Room_Type" value="single">
+        <div class="room-name">Standard Single</div>
+        <div class="room-rate">$120 / night</div>
+        <div class="room-detail">1 Queen Bed · Max 2 guests</div>
+      </label>
+      <label class="room-card" onclick="selectRoom(this, 'double')">
+        <input type="radio" name="Room_Type" value="double">
+        <div class="room-name">Deluxe Double</div>
+        <div class="room-rate">$180 / night</div>
+        <div class="room-detail">2 Queen Beds · Max 4 guests</div>
+      </label>
+      <label class="room-card" onclick="selectRoom(this, 'suite')">
+        <input type="radio" name="Room_Type" value="suite">
+        <div class="room-name">Executive Suite</div>
+        <div class="room-rate">$320 / night</div>
+        <div class="room-detail">1 King Bed · Max 2 guests</div>
+      </label>
+    </div>
+
+    <input type="hidden" id="book-room-id-hidden" name="Room_ID" value="">
+    <input type="hidden" id="book-base-rate-hidden" name="Base_Rate" value="">
+    <input type="hidden" id="book-is-active-hidden" name="Is_Active" value="true">
+
+    <div class="room-detail-box" id="room-detail-box">
+      <div class="detail-title" id="detail-room-name">—</div>
+      <div class="detail-grid">
+        <div class="detail-item"><label>Room ID</label><span id="detail-room-id">—</span></div>
+        <div class="detail-item"><label>Room Number</label><span id="detail-room-number">—</span></div>
+        <div class="detail-item"><label>Floor</label><span id="detail-floor">—</span></div>
+        <div class="detail-item"><label>Room Type</label><span id="detail-room-type">—</span></div>
+        <div class="detail-item"><label>Max Occupancy</label><span id="detail-occupancy">—</span></div>
+        <div class="detail-item"><label>Base Rate</label><span id="detail-rate">—</span></div>
+        <div class="detail-item"><label>Is Active</label><span id="detail-active">—</span></div>
+        <div class="detail-item" style="grid-column:span 2"><label>Type Description</label><span id="detail-desc">—</span></div>
+      </div>
+    </div>
+
+    <input type="hidden" id="book-type-desc-hidden" name="Type_Description" value="">
+    <input type="hidden" id="book-floor-hidden" name="Floor" value="">
+    <input type="hidden" id="book-room-number-hidden" name="Room_Number" value="">
+
+    <hr class="section-divider">
+    <div class="section-label">Step 3 — Confirm Reservation</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Reservation ID</label>
+        <input type="text" id="book-resid" value="{% if saved_reservation_id %}RES-{{ saved_reservation_id }}{% endif %}" placeholder="Auto-generated on confirm" disabled>
+      </div>
+      <div class="field">
+        <label>Created At</label>
+        <input type="text" id="book-created" value="{{ saved_res_created_at }}" placeholder="Auto-generated on confirm" disabled>
+      </div>
+      <div class="field">
+        <label>Rooms Available</label>
+        <input type="text" id="book-rooms-avail" name="Rooms_Available" placeholder="Updates on date selection">
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="book-status" name="Status">
+          <option value="pending" selected>Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" onclick="preSubmitBooking(event)">Confirm Reservation</button>
+      <button type="button" class="btn btn-outline" onclick="clearForm('booking')">Clear</button>
+    </div>
+  </form>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     USE CASE 3 — CHECK-IN / CHECK-OUT
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-checkinout">
+  <div class="panel-title">Check-In / Check-Out</div>
+  <div class="panel-subtitle">Manage guest arrivals, room assignments, reservation status, and departures.</div>
+
+  <div class="section-label">Reservation Lookup</div>
+  <div class="form-grid">
+    <div class="field">
+      <label>Reservation ID *</label>
+      <input type="text" id="ci-resid-lookup" placeholder="e.g. RES-20481">
+    </div>
+    <div class="field">
+      <label>Guest ID *</label>
+      <input type="text" id="ci-guestid-lookup" placeholder="e.g. G-10042">
+    </div>
+  </div>
+  <div class="btn-row">
+    <button type="button" class="btn btn-primary" onclick="lookupReservation()">Look Up Reservation</button>
+  </div>
+
+  <hr class="section-divider">
+
+  <form method="POST" action="." id="form-checkin">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="checkin">
+
+    <div class="section-label">Reservation Record</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Reservation ID</label>
+        <input type="text" id="ci-resid" placeholder="—" value="{% if saved_reservation_id %}RES-{{ saved_reservation_id }}{% endif %}" readonly style="background:var(--surface);color:var(--muted);">
+        <input type="hidden" name="Reservation_ID" id="ci-resid-hidden" value="{% if saved_reservation_id %}{{ saved_reservation_id }}{% endif %}">
+      </div>
+      <div class="field">
+        <label>Created At</label>
+        <input type="text" id="ci-created" placeholder="—" value="{{ saved_res_created_at }}" readonly style="background:var(--surface);color:var(--muted);">
+        <input type="hidden" name="Created_At" value="{{ saved_res_created_at }}">
+      </div>
+      <div class="field">
+        <label>Guest ID</label>
+        <input type="text" id="ci-guestid" placeholder="—" value="{% if saved_guest_id %}G-{{ saved_guest_id }}{% endif %}" readonly style="background:var(--surface);color:var(--muted);">
+        <input type="hidden" name="Guest_ID" id="ci-guestid-hidden" value="{% if saved_guest_id %}{{ saved_guest_id }}{% endif %}">
+      </div>
+      <div class="field">
+        <label>Room ID *</label>
+        <input type="text" id="ci-roomid" name="Room_ID" placeholder="Assign on check-in">
+      </div>
+      <div class="field">
+        <label>Check-In Date</label>
+        <input type="date" id="ci-checkin" name="Check_In_Date">
+      </div>
+      <div class="field">
+        <label>Check-Out Date</label>
+        <input type="date" id="ci-checkout" name="Check_Out_Date">
+      </div>
+      <div class="field">
+        <label>Rooms Available</label>
+        <input type="number" id="ci-rooms-avail" name="Rooms_Available" placeholder="e.g. 8" min="0">
+      </div>
+      <div class="field">
+        <label>Reservation Status</label>
+        <select id="ci-status" name="Status">
+          <option value="">— Select Status —</option>
+          <option value="pending">Pending</option>
+          <option value="checked_in">Checked In</option>
+          <option value="checked_out">Checked Out</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Status Overview</div>
+    <div class="status-row" id="res-status-row">
+      <span class="badge badge-pending" id="res-badge">Pending</span>
+      <div class="status-info">
+        Guest <strong id="res-guest-name">—</strong> &nbsp;·&nbsp;
+        Room <strong id="res-room">—</strong> &nbsp;·&nbsp;
+        <span id="res-dates">Check-in: — &nbsp;·&nbsp; Check-out: —</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" name="checkin_action" value="check_in" onclick="doCheckIn(event)">Complete Check-In</button>
+      <button type="submit" class="btn btn-outline" name="checkin_action" value="check_out" onclick="doCheckOut(event)">Process Check-Out</button>
+      <button type="button" class="btn btn-danger" onclick="clearForm('checkinout')">Reset</button>
+    </div>
+
+    <div id="payment-section" style="display:none;">
+      <hr class="section-divider">
+      <div class="section-label">Payment Confirmation</div>
+      <div class="form-grid three">
+        <div class="field">
+          <label>Nightly Rate ($)</label>
+          <input type="number" id="pay-rate" name="nightly_rate" placeholder="e.g. 180.00" min="0">
+        </div>
+        <div class="field">
+          <label>Number of Nights</label>
+          <input type="number" id="pay-nights" name="number_of_nights" placeholder="Auto-calculated" disabled>
+        </div>
+        <div class="field">
+          <label>Tax Rate (%)</label>
+          <input type="number" id="pay-tax" name="tax_rate" value="13" min="0">
+        </div>
+        <div class="field">
+          <label>Additional Charges ($)</label>
+          <input type="number" id="pay-extras" name="additional_charges" placeholder="e.g. 0.00" min="0">
+        </div>
+        <div class="field">
+          <label>Total Amount Due ($)</label>
+          <input type="text" id="pay-total" name="total_amount" placeholder="Calculated on confirm" disabled>
+        </div>
+        <div class="field">
+          <label>Payment Status</label>
+          <input type="text" id="pay-status" name="payment_status" placeholder="Awaiting payment" disabled>
+        </div>
+      </div>
+      <div class="form-grid" style="margin-top:16px;">
+        <div class="field">
+          <label>Payment Method</label>
+          <select id="pay-method" name="payment_method">
+            <option value="">— Select Method —</option>
+            <option value="credit_card">Credit Card on File</option>
+            <option value="debit">Debit Card</option>
+            <option value="cash">Cash</option>
+            <option value="loyalty">Loyalty Points</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Card / Reference Number</label>
+          <input type="text" id="pay-ref" name="payment_reference" placeholder="e.g. **** **** **** 4242">
+        </div>
+      </div>
+      <div class="form-grid full" style="margin-top:16px;">
+        <div class="field">
+          <label>Payment Notes</label>
+          <textarea id="pay-notes" name="payment_notes" placeholder="e.g. Deposit collected, loyalty points applied..."></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary" name="checkin_action" value="confirm_payment" onclick="confirmPayment(event)">Confirm Payment</button>
+        <button type="button" class="btn btn-outline" onclick="clearPayment()">Clear Payment</button>
+      </div>
+      <div id="pay-receipt" style="display:none; margin-top:20px;">
+        <div class="status-row" style="border-left:3px solid var(--success);">
+          <span class="badge" style="background:#eaf5ee;color:#2e7d52;border:1px solid #a8d8ba;">Paid</span>
+          <div class="status-info">
+            <strong id="pay-receipt-amount">—</strong> collected via <strong id="pay-receipt-method">—</strong> &nbsp;·&nbsp; Ref: <strong id="pay-receipt-ref">—</strong> &nbsp;·&nbsp; <span id="pay-receipt-time">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     USE CASE 4 — HOUSEKEEPING
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-housekeeping">
+  <div class="panel-title">Housekeeping & Room Status</div>
+  <div class="panel-subtitle">Log room cleaning activity, update room status, and track maintenance issues.</div>
+
+  <form method="POST" action="." id="form-housekeeping">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="housekeeping">
+
+    <div class="section-label">Log Entry</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Log ID</label>
+        <input type="text" id="hk-logid" value="{% if saved_log_id %}{{ saved_log_id }}{% endif %}" placeholder="Auto-generated on save" disabled>
+      </div>
+      <div class="field">
+        <label>Cleaned At</label>
+        <input type="datetime-local" id="hk-cleaned-at" name="Cleaned_At">
+      </div>
+      <div class="field">
+        <label>Room ID *</label>
+        <input type="text" id="hk-roomid" name="Room_ID" placeholder="Enter numeric Room ID (e.g. 1)" required>
+      </div>
+      <div class="field">
+        <label>Employee ID *</label>
+        <input type="text" id="hk-empid" name="Employee_ID" placeholder="Enter numeric Employee ID (e.g. 1042)" required>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Room Status</div>
+    <div class="form-grid full">
+      <div class="field">
+        <label>Room Status *</label>
+        <div class="radio-group">
+          <label class="radio-item"><input type="radio" name="Room_Status" value="clean" onchange="updateHKStatus(this)"> Clean</label>
+          <label class="radio-item"><input type="radio" name="Room_Status" value="dirty" onchange="updateHKStatus(this)"> Dirty</label>
+          <label class="radio-item"><input type="radio" name="Room_Status" value="inspected" onchange="updateHKStatus(this)"> Inspected</label>
+          <label class="radio-item"><input type="radio" name="Room_Status" value="out_of_service" onchange="updateHKStatus(this)"> Out of Service</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-row" id="hk-status-row" style="margin-top:16px;">
+      <span class="badge badge-oos" id="hk-badge">No Status Set</span>
+      <div class="status-info">
+        Room <strong id="hk-room-display">—</strong> &nbsp;·&nbsp; Assigned to <strong id="hk-emp-display">—</strong>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Issue & Resolution</div>
+    <div class="form-grid">
+      <div class="field span2">
+        <label>Issue Description</label>
+        <textarea id="hk-issue" name="Issue_Description" placeholder="e.g. AC not working in room 304, reported by guest..."></textarea>
+      </div>
+      <div class="field">
+        <label>Resolved At</label>
+        <input type="datetime-local" id="hk-resolved-at" name="Resolved_At">
+      </div>
+      <div class="field">
+        <label>Resolution Status</label>
+        <select id="hk-resolution" name="resolution_status">
+          <option value="">— Select —</option>
+          <option value="open">Open</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" onclick="preSubmitHousekeeping(event)">Save Log Entry</button>
+      <button type="button" class="btn btn-outline" onclick="clearForm('housekeeping')">Clear</button>
+    </div>
+  </form>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     USE CASE 5 — LOYALTY & REWARDS
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-loyalty">
+  <div class="panel-title">Loyalty & Rewards</div>
+  <div class="panel-subtitle">Manage guest loyalty accounts, point balances, and tier levels.</div>
+
+  <form method="POST" action="." id="form-loyalty">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="loyalty">
+
+    <div class="section-label">Account Details</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Loyalty ID</label>
+        <input type="text" id="loy-id" value="{% if saved_loyalty_id %}{{ saved_loyalty_id }}{% endif %}" placeholder="Auto-generated on save" disabled>
+      </div>
+      <div class="field">
+        <label>Last Updated</label>
+        <input type="text" id="loy-updated" value="{{ saved_loy_updated }}" placeholder="Auto-updated on save" disabled>
+      </div>
+      <div class="field">
+        <label>Guest ID *</label>
+        <input type="text" id="loy-guestid" name="Guest_ID" placeholder="Enter numeric Guest ID (e.g. 1)" required>
+      </div>
+      <div class="field">
+        <label>Point Balance</label>
+        <input type="number" id="loy-balance" name="Point_Balance" placeholder="e.g. 1250" min="0">
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Tier Level</div>
+    <div class="tier-grid">
+      <label class="tier-card" onclick="selectTier(this, 'silver')">
+        <input type="radio" name="Tier_Level" value="silver">
+        <div class="tier-name" style="color:#555;">⬡ Silver</div>
+        <div class="tier-req">0 – 9 nights</div>
+      </label>
+      <label class="tier-card" onclick="selectTier(this, 'gold')">
+        <input type="radio" name="Tier_Level" value="gold">
+        <div class="tier-name" style="color:#8a6a2a;">⬡ Gold</div>
+        <div class="tier-req">10 – 24 nights</div>
+      </label>
+      <label class="tier-card" onclick="selectTier(this, 'platinum')">
+        <input type="radio" name="Tier_Level" value="platinum">
+        <div class="tier-name" style="color:#5a3fb5;">⬡ Platinum</div>
+        <div class="tier-req">25+ nights</div>
+      </label>
+    </div>
+
+    <div class="status-row" id="loy-status-row">
+      <span class="badge badge-silver" id="loy-badge">No Tier Selected</span>
+      <div class="status-info">
+        Guest <strong id="loy-guest-display">—</strong> &nbsp;·&nbsp; Balance: <strong id="loy-balance-display">—</strong> pts
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Point Transaction</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Transaction Type</label>
+        <select id="loy-txn-type" name="Transaction_Type">
+          <option value="">— Select —</option>
+          <option value="accrual">Accrual (Earn)</option>
+          <option value="redemption">Redemption (Spend)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Points Earned</label>
+        <input type="number" id="loy-earned" name="Points_Earned" placeholder="e.g. 250" min="0">
+      </div>
+      <div class="field">
+        <label>Points Redeemed</label>
+        <input type="number" id="loy-redeemed" name="Points_Redeemed" placeholder="e.g. 0" min="0">
+      </div>
+      <div class="field">
+        <label>New Balance (Preview)</label>
+        <input type="text" id="loy-new-balance" placeholder="Calculated on save" disabled>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" onclick="preSubmitLoyalty(event)">Save Account</button>
+      <button type="button" class="btn btn-outline" onclick="previewBalance()">Preview Balance</button>
+      <button type="button" class="btn btn-outline" onclick="clearForm('loyalty')">Clear</button>
+    </div>
+  </form>
+</div>
+
+
+<!-- ═══════════════════════════════════════════
+     USE CASE 6 — STAFF & ROLE MANAGEMENT
+═══════════════════════════════════════════ -->
+<div class="panel" id="panel-staff">
+  <div class="panel-title">Staff & Role Management</div>
+  <div class="panel-subtitle">Create staff accounts, assign roles and permissions, and review audit activity.</div>
+
+  <form method="POST" action="." id="form-staff">
+    {% csrf_token %}
+    <input type="hidden" name="form_type" value="staff">
+
+    <div class="section-label">Employee Information</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Account ID</label>
+        <input type="text" id="st-accountid" value="{% if saved_account_id %}{{ saved_account_id }}{% endif %}" placeholder="Auto-generated on save" disabled>
+      </div>
+      <div class="field">
+        <label>Employee ID</label>
+        <input type="text" id="st-empid" value="{% if saved_employee_id %}{{ saved_employee_id }}{% endif %}" placeholder="Auto-generated on save" disabled>
+      </div>
+      <div class="field">
+        <label>First Name *</label>
+        <input type="text" id="st-fname" name="First_Name" placeholder="e.g. Maria" required>
+      </div>
+      <div class="field">
+        <label>Last Name *</label>
+        <input type="text" id="st-lname" name="Last_Name" placeholder="e.g. Santos" required>
+      </div>
+      <div class="field">
+        <label>Department *</label>
+        <select id="st-dept" name="Department" required>
+          <option value="">— Select Department —</option>
+          <option value="front_desk">Front Desk</option>
+          <option value="housekeeping">Housekeeping</option>
+          <option value="management">Management</option>
+          <option value="finance">Finance</option>
+          <option value="it">IT</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Role *</label>
+        <select id="st-role" name="Role" onchange="autoFillPermissions()" required>
+          <option value="">— Select Role —</option>
+          <option value="front_desk_agent">Front Desk Agent</option>
+          <option value="housekeeper">Housekeeper</option>
+          <option value="manager">Manager</option>
+          <option value="accountant">Accountant</option>
+          <option value="admin">System Admin</option>
+        </select>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Access & Permissions</div>
+    <div class="form-grid full">
+      <div class="field">
+        <label>Permissions</label>
+        <div class="check-group" id="st-permissions-group">
+          <label class="check-item"><input type="checkbox" id="perm-checkin" name="Permissions" value="check_in_out"> Check-In / Check-Out</label>
+          <label class="check-item"><input type="checkbox" id="perm-booking" name="Permissions" value="room_booking"> Room Booking</label>
+          <label class="check-item"><input type="checkbox" id="perm-housekeeping" name="Permissions" value="housekeeping"> Housekeeping</label>
+          <label class="check-item"><input type="checkbox" id="perm-loyalty" name="Permissions" value="loyalty"> Loyalty & Rewards</label>
+          <label class="check-item"><input type="checkbox" id="perm-refunds" name="Permissions" value="refunds"> Issue Refunds</label>
+          <label class="check-item"><input type="checkbox" id="perm-reports" name="Permissions" value="reports"> View Reports</label>
+          <label class="check-item"><input type="checkbox" id="perm-staff" name="Permissions" value="staff_management"> Staff Management</label>
+        </div>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Login Credentials</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Username *</label>
+        <input type="text" id="st-username" name="Username" placeholder="e.g. m.santos" required>
+      </div>
+      <div class="field">
+        <label>Password *</label>
+        <input type="password" id="st-password" name="password" placeholder="Min. 8 characters" required>
+      </div>
+      <div class="field span2">
+        <label>Password Hash</label>
+        <input type="text" id="st-passhash" placeholder="Auto-generated on save (bcrypt)" disabled>
+      </div>
+    </div>
+
+    <hr class="section-divider">
+    <div class="section-label">Audit Log</div>
+    <div class="form-grid">
+      <div class="field">
+        <label>Action Performed</label>
+        <input type="text" id="st-action" value="{% if saved_account_id %}Account created — ID {{ saved_account_id }}{% endif %}" placeholder="Auto-logged by system" disabled>
+      </div>
+      <div class="field">
+        <label>Action Timestamp</label>
+        <input type="text" id="st-timestamp" value="{{ saved_action_ts }}" placeholder="Auto-logged by system" disabled>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary" onclick="preSubmitStaff(event)">Create Account</button>
+      <button type="button" class="btn btn-outline" onclick="clearForm('staff')">Clear</button>
+    </div>
+  </form>
+</div>
+
+</div><!-- end page-wrapper -->
+<div id="toast"></div>
+
+<script>
+  const roomData = {
+    single: { name:'Standard Single', id:'R-101', number:'101', floor:'2', type:'Standard Single', occupancy:'2', rate:'120', rateDisplay:'$120 / night', active:'Yes', desc:'Comfortable single queen room on a lower floor. Ideal for solo travellers or couples.' },
+    double: { name:'Deluxe Double',   id:'R-205', number:'205', floor:'4', type:'Deluxe Double',   occupancy:'4', rate:'180', rateDisplay:'$180 / night', active:'Yes', desc:'Spacious double room with two queen beds, city view, and premium bedding.' },
+    suite:  { name:'Executive Suite', id:'R-810', number:'810', floor:'8', type:'Executive Suite', occupancy:'2', rate:'320', rateDisplay:'$320 / night', active:'Yes', desc:'Luxury king suite on the upper floor with panoramic views and concierge service.' }
+  };
+
+  const rolePerms = {
+    front_desk_agent: ['check_in_out','room_booking','loyalty'],
+    housekeeper:      ['housekeeping'],
+    manager:          ['check_in_out','room_booking','housekeeping','loyalty','refunds','reports','staff_management'],
+    accountant:       ['refunds','reports'],
+    admin:            ['check_in_out','room_booking','housekeeping','loyalty','refunds','reports','staff_management']
+  };
+
+  function switchTab(name, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    el.classList.add('active');
+    sessionStorage.setItem('activeTab', name);
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    const djangoTab  = '{{ active_tab }}';
+    const storedTab  = sessionStorage.getItem('activeTab');
+    const tabToShow  = (djangoTab && djangoTab !== '') ? djangoTab : (storedTab || 'registration');
+    const tabEl = document.querySelector('.tab[onclick*="' + tabToShow + '"]');
+    if (tabEl) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('panel-' + tabToShow).classList.add('active');
+      tabEl.classList.add('active');
+    }
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function genID(prefix, digits) {
+    return prefix + Math.floor(Math.pow(10, digits - 1) + Math.random() * 9 * Math.pow(10, digits - 1));
+  }
+
+  function preSubmitRegistration(e) {
+    const fname = document.getElementById('reg-fname').value.trim();
+    const lname = document.getElementById('reg-lname').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    if (!fname || !lname || !email) { e.preventDefault(); showToast('First name, last name and email are required.'); return; }
+    const prefs = Array.from(document.querySelectorAll('input[name="preference_options"]:checked')).map(c => c.value);
+    const notesField = document.getElementById('reg-notes');
+    if (prefs.length > 0) {
+      notesField.value = prefs.join(', ') + (notesField.value.trim() ? '; ' + notesField.value.trim() : '');
+    }
+    sessionStorage.setItem('activeTab', 'registration');
+  }
+
+  function clearForm(panel) {
+    document.querySelectorAll('#panel-' + panel + ' input:not([disabled]), #panel-' + panel + ' textarea, #panel-' + panel + ' select').forEach(el => {
+      if (el.type === 'checkbox' || el.type === 'radio') el.checked = false;
+      else el.value = '';
+    });
+    document.querySelectorAll('.room-card, .tier-card').forEach(c => c.classList.remove('selected'));
+    const box = document.getElementById('room-detail-box');
+    if (box) box.classList.remove('visible');
+    if (panel === 'booking') {
+      document.getElementById('book-status').value = 'pending';
+      ['book-room-id-hidden','book-base-rate-hidden','book-type-desc-hidden','book-floor-hidden','book-room-number-hidden'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+    }
+    if (panel === 'checkinout') {
+      const b = document.getElementById('res-badge');
+      b.className = 'badge badge-pending'; b.textContent = 'Pending';
+      document.getElementById('res-guest-name').textContent = '—';
+      document.getElementById('res-room').textContent = '—';
+      document.getElementById('res-dates').textContent = 'Check-in: — · Check-out: —';
+      document.getElementById('payment-section').style.display = 'none';
+      document.getElementById('pay-receipt').style.display = 'none';
+      document.getElementById('pay-tax').value = '13';
+      const rh = document.getElementById('ci-resid-hidden');
+      const gh = document.getElementById('ci-guestid-hidden');
+      if (rh) rh.value = '';
+      if (gh) gh.value = '';
+    }
+    if (panel === 'housekeeping') {
+      const b = document.getElementById('hk-badge');
+      b.className = 'badge badge-oos'; b.textContent = 'No Status Set';
+      document.getElementById('hk-room-display').textContent = '—';
+      document.getElementById('hk-emp-display').textContent = '—';
+    }
+    if (panel === 'loyalty') {
+      const b = document.getElementById('loy-badge');
+      b.className = 'badge badge-silver'; b.textContent = 'No Tier Selected';
+      document.getElementById('loy-guest-display').textContent = '—';
+      document.getElementById('loy-balance-display').textContent = '—';
+    }
+    showToast('Form cleared.');
+  }
+
+  function selectRoom(card, type) {
+    document.querySelectorAll('.room-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const d = roomData[type];
+    document.getElementById('room-detail-box').classList.add('visible');
+    document.getElementById('detail-room-name').textContent   = d.name;
+    document.getElementById('detail-room-id').textContent     = d.id;
+    document.getElementById('detail-room-number').textContent = d.number;
+    document.getElementById('detail-floor').textContent       = d.floor;
+    document.getElementById('detail-room-type').textContent   = d.type;
+    document.getElementById('detail-occupancy').textContent   = d.occupancy + ' guests';
+    document.getElementById('detail-rate').textContent        = d.rateDisplay;
+    document.getElementById('detail-active').textContent      = d.active;
+    document.getElementById('detail-desc').textContent        = d.desc;
+    document.getElementById('book-room-id-hidden').value      = d.id;
+    document.getElementById('book-base-rate-hidden').value    = d.rate;
+    document.getElementById('book-type-desc-hidden').value    = d.desc;
+    document.getElementById('book-floor-hidden').value        = d.floor;
+    document.getElementById('book-room-number-hidden').value  = d.number;
+  }
+
+  function refreshRoomAvailability() {
+    const ci = document.getElementById('book-checkin').value;
+    const co = document.getElementById('book-checkout').value;
+    if (ci && co && ci < co) {
+      const avail = Math.floor(Math.random() * 8) + 3;
+      document.getElementById('book-rooms-avail').value = avail;
+    }
+  }
+
+  function preSubmitBooking(e) {
+    const gid      = document.getElementById('book-guestid').value.trim();
+    const ci       = document.getElementById('book-checkin').value;
+    const co       = document.getElementById('book-checkout').value;
+    const roomType = document.querySelector('input[name="Room_Type"]:checked');
+    if (!gid || !ci || !co || !roomType) { e.preventDefault(); showToast('Please complete all fields and select a room type.'); return; }
+    if (ci >= co) { e.preventDefault(); showToast('Check-out must be after check-in.'); return; }
+    document.getElementById('book-status').value = 'confirmed';
+    sessionStorage.setItem('activeTab', 'booking');
+  }
+
+  function lookupReservation() {
+    const rid = document.getElementById('ci-resid-lookup').value.trim();
+    const gid = document.getElementById('ci-guestid-lookup').value.trim();
+    if (!rid || !gid) { showToast('Please enter both Reservation ID and Guest ID.'); return; }
+    const ridNum = rid.replace(/[^0-9]/g, '');
+    const gidNum = gid.replace(/[^0-9]/g, '');
+    document.getElementById('ci-resid').value          = rid;
+    document.getElementById('ci-guestid').value        = gid;
+    document.getElementById('ci-created').value        = new Date().toLocaleString();
+    document.getElementById('ci-status').value         = 'pending';
+    document.getElementById('ci-resid-hidden').value   = ridNum;
+    document.getElementById('ci-guestid-hidden').value = gidNum;
+    document.getElementById('res-guest-name').textContent = gid;
+    document.getElementById('res-room').textContent       = '—';
+    document.getElementById('res-dates').textContent      = 'Check-in: — · Check-out: —';
+    showToast('Reservation loaded. Fill in the details below and check in.');
+  }
+
+  function doCheckIn(e) {
+    const resid  = document.getElementById('ci-resid-hidden').value.trim();
+    const gid    = document.getElementById('ci-guestid').value.trim();
+    const roomid = document.getElementById('ci-roomid').value.trim();
+    const ci     = document.getElementById('ci-checkin').value;
+    const co     = document.getElementById('ci-checkout').value;
+    if (!resid) { e.preventDefault(); showToast('Look up a reservation first using the Reservation Lookup section.'); return; }
+    if (!roomid || !ci || !co) { e.preventDefault(); showToast('Room ID, check-in and check-out dates are required.'); return; }
+    document.getElementById('ci-status').value = 'checked_in';
+    document.getElementById('res-guest-name').textContent = gid;
+    document.getElementById('res-room').textContent       = roomid;
+    document.getElementById('res-dates').textContent      = 'Check-in: ' + ci + '  ·  Check-out: ' + co;
+    const badge = document.getElementById('res-badge');
+    badge.className = 'badge badge-checked-in';
+    badge.textContent = 'Checked In';
+    const nights = Math.max(1, Math.round((new Date(co) - new Date(ci)) / 86400000));
+    document.getElementById('pay-nights').value  = nights;
+    document.getElementById('pay-status').value  = 'Awaiting Payment';
+    document.getElementById('pay-receipt').style.display     = 'none';
+    document.getElementById('payment-section').style.display = 'block';
+    sessionStorage.setItem('activeTab', 'checkinout');
+  }
+
+  function doCheckOut(e) {
+    const resid = document.getElementById('ci-resid-hidden').value.trim();
+    if (!resid) { e.preventDefault(); showToast('Look up a reservation before processing check-out.'); return; }
+    document.getElementById('ci-status').value = 'checked_out';
+    const badge = document.getElementById('res-badge');
+    badge.className = 'badge badge-checked-out';
+    badge.textContent = 'Checked Out';
+    sessionStorage.setItem('activeTab', 'checkinout');
+  }
+
+  function confirmPayment(e) {
+    const method  = document.getElementById('pay-method').value;
+    const rate    = parseFloat(document.getElementById('pay-rate').value) || 0;
+    const nights  = parseInt(document.getElementById('pay-nights').value)  || 1;
+    const tax     = parseFloat(document.getElementById('pay-tax').value)   || 13;
+    const extras  = parseFloat(document.getElementById('pay-extras').value)|| 0;
+    const ref     = document.getElementById('pay-ref').value.trim() || 'N/A';
+    if (!method)    { e.preventDefault(); showToast('Please select a payment method.'); return; }
+    if (rate <= 0)  { e.preventDefault(); showToast('Please enter a nightly rate.'); return; }
+    const subtotal = (rate * nights) + extras;
+    const total    = (subtotal * (1 + tax / 100)).toFixed(2);
+    document.getElementById('pay-total').value  = total;
+    document.getElementById('pay-status').value = 'paid';
+    const methodLabel = document.getElementById('pay-method').options[document.getElementById('pay-method').selectedIndex].text;
+    document.getElementById('pay-receipt-amount').textContent  = '$' + total;
+    document.getElementById('pay-receipt-method').textContent  = methodLabel;
+    document.getElementById('pay-receipt-ref').textContent     = ref;
+    document.getElementById('pay-receipt-time').textContent    = new Date().toLocaleString();
+    document.getElementById('pay-receipt').style.display = 'block';
+  }
+
+  function clearPayment() {
+    ['pay-rate','pay-extras','pay-ref','pay-notes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('pay-method').value  = '';
+    document.getElementById('pay-tax').value     = '13';
+    document.getElementById('pay-total').value   = '';
+    document.getElementById('pay-status').value  = 'Awaiting Payment';
+    document.getElementById('pay-receipt').style.display = 'none';
+    showToast('Payment form cleared.');
+  }
+
+  function updateHKStatus(radio) {
+    const badge = document.getElementById('hk-badge');
+    const room  = document.getElementById('hk-roomid').value.trim() || '—';
+    const emp   = document.getElementById('hk-empid').value.trim()  || '—';
+    document.getElementById('hk-room-display').textContent = room;
+    document.getElementById('hk-emp-display').textContent  = emp;
+    const map = {
+      clean:          ['badge-clean',       'Clean'],
+      dirty:          ['badge-dirty',       'Dirty'],
+      inspected:      ['badge-checked-in',  'Inspected'],
+      out_of_service: ['badge-oos',         'Out of Service']
+    };
+    const [cls, label] = map[radio.value] || ['badge-oos', 'Unknown'];
+    badge.className   = 'badge ' + cls;
+    badge.textContent = label;
+  }
+
+  function preSubmitHousekeeping(e) {
+    const roomid = document.getElementById('hk-roomid').value.trim();
+    const empid  = document.getElementById('hk-empid').value.trim();
+    const status = document.querySelector('input[name="Room_Status"]:checked');
+    if (!roomid || !empid || !status) { e.preventDefault(); showToast('Room ID, Employee ID and Room Status are required.'); return; }
+    if (!document.getElementById('hk-cleaned-at').value) {
+      document.getElementById('hk-cleaned-at').value = new Date().toISOString().slice(0,16);
+    }
+    sessionStorage.setItem('activeTab', 'housekeeping');
+  }
+
+  function selectTier(card, tier) {
+    document.querySelectorAll('.tier-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const badge = document.getElementById('loy-badge');
+    const map = { silver:['badge-silver','Silver'], gold:['badge-gold','Gold'], platinum:['badge-platinum','Platinum'] };
+    const [cls, label] = map[tier];
+    badge.className   = 'badge ' + cls;
+    badge.textContent = label;
+    const gid = document.getElementById('loy-guestid').value.trim() || '—';
+    document.getElementById('loy-guest-display').textContent  = gid;
+    const bal = document.getElementById('loy-balance').value || '—';
+    document.getElementById('loy-balance-display').textContent = bal;
+  }
+
+  function previewBalance() {
+    const bal      = parseFloat(document.getElementById('loy-balance').value)   || 0;
+    const earned   = parseFloat(document.getElementById('loy-earned').value)    || 0;
+    const redeemed = parseFloat(document.getElementById('loy-redeemed').value)  || 0;
+    const newBal   = bal + earned - redeemed;
+    document.getElementById('loy-new-balance').value = newBal + ' pts';
+    document.getElementById('loy-balance-display').textContent = newBal;
+    showToast('Projected balance: ' + newBal + ' pts');
+  }
+
+  function preSubmitLoyalty(e) {
+    const gid = document.getElementById('loy-guestid').value.trim();
+    if (!gid) { e.preventDefault(); showToast('Guest ID is required.'); return; }
+    const bal      = parseFloat(document.getElementById('loy-balance').value)   || 0;
+    const earned   = parseFloat(document.getElementById('loy-earned').value)    || 0;
+    const redeemed = parseFloat(document.getElementById('loy-redeemed').value)  || 0;
+    const newBal   = bal + earned - redeemed;
+    document.getElementById('loy-balance').value            = newBal;
+    document.getElementById('loy-balance-display').textContent = newBal;
+    sessionStorage.setItem('activeTab', 'loyalty');
+  }
+
+  function autoFillPermissions() {
+    const role  = document.getElementById('st-role').value;
+    const perms = rolePerms[role] || [];
+    document.querySelectorAll('#st-permissions-group input[type="checkbox"]').forEach(cb => {
+      cb.checked = perms.includes(cb.value);
+    });
+  }
+
+  function preSubmitStaff(e) {
+    const fname    = document.getElementById('st-fname').value.trim();
+    const lname    = document.getElementById('st-lname').value.trim();
+    const username = document.getElementById('st-username').value.trim();
+    const password = document.getElementById('st-password').value;
+    const role     = document.getElementById('st-role').value;
+    if (!fname || !lname || !username || !password || !role) {
+      e.preventDefault(); showToast('First name, last name, username, password and role are required.'); return;
+    }
+    sessionStorage.setItem('activeTab', 'staff');
+  }
+</script>
+</body>
+</html>
